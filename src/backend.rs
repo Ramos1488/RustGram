@@ -52,6 +52,15 @@ fn to_info(m: &grammers_client::types::Message) -> MsgInfo {
     }
 }
 
+/// Runtime env var wins; otherwise the value baked in at build time (GitHub Actions secrets).
+fn credential(name: &str, built_in: Option<&'static str>) -> anyhow::Result<String> {
+    std::env::var(name)
+        .ok()
+        .or(built_in.map(String::from))
+        .filter(|v| !v.is_empty())
+        .ok_or_else(|| anyhow::anyhow!("{name} is not set"))
+}
+
 async fn wait<T>(rx: &mut UnboundedReceiver<Cmd>, f: impl Fn(Cmd) -> Option<T>) -> Option<T> {
     while let Some(c) = rx.recv().await {
         if let Some(v) = f(c) {
@@ -72,8 +81,8 @@ pub async fn run(
         ctx.request_repaint();
     };
 
-    let api_id: i32 = std::env::var("RUSTGRAM_API_ID")?.parse()?;
-    let api_hash = std::env::var("RUSTGRAM_API_HASH")?;
+    let api_id: i32 = credential("RUSTGRAM_API_ID", option_env!("RUSTGRAM_API_ID"))?.parse()?;
+    let api_hash = credential("RUSTGRAM_API_HASH", option_env!("RUSTGRAM_API_HASH"))?;
 
     let client = Client::connect(Config {
         session: Session::load_file_or_create(SESSION_FILE)?,
