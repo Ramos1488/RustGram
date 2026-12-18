@@ -1,0 +1,20 @@
+[package]
+name = "rustgram"
+version = "0.1.0"
+edition = "2021"
+description = "RustGram — a fast, open-source Telegram desktop client written in Rust"
+license = "MIT"
+
+[dependencies]
+eframe = { version = "0.27", default-features = false, features = ["glow", "default_fonts"] }
+grammers-client = "0.7"
+grammers-session = "0.7"
+grammers-tl-types = "0.7"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time"] }
+anyhow = "1"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
